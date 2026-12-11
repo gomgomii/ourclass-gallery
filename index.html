@@ -15,7 +15,7 @@
    TYPE: Pretendard 하나(굵기로만 위계), 포스트잇만 Nanum Pen Script 손글씨.
    LAYOUT: 3D가 화면 전체, 위엔 얇은 유리 바와 아이콘 단추, 감상은 왼쪽 작품 + 오른쪽 캡션·포스트잇 벽. */
 :root{--bg:#f5f5f7;--card:#fff;--ink:#1d1d1f;--ink2:#424245;--mute:#86868b;--line:rgba(0,0,0,.08);--line2:rgba(0,0,0,.14);
-  --accent:#2f6fed;--accent2:#1f5ad6;--ok:#22a06b;--warn:#d93a2b;
+  --accent:#2f6fed;--tc:#e8590c;--tc2:#fff1e8;--accent2:#1f5ad6;--ok:#22a06b;--warn:#d93a2b;
   --glass:rgba(255,255,255,.72);--glass2:rgba(255,255,255,.86);
   --sh1:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.06);--sh2:0 2px 6px rgba(0,0,0,.04),0 24px 60px rgba(0,0,0,.14);
   --sans:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;--serif:"Gowun Batang",serif;--pen:"Nanum Pen Script",cursive}
@@ -260,6 +260,9 @@ kbd{font-family:var(--sans);font-size:11px;font-weight:600;color:var(--mute);bor
 .gcard .cp b{display:block;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.02em}
 .gcard .cp span{font-size:12px;color:var(--mute);font-weight:500}
 .gcard.me{box-shadow:0 0 0 2px var(--accent)}
+.gcard.tc{box-shadow:0 0 0 3px var(--tc);background:var(--tc2)}.gcard.tc .im.txt{background:var(--tc2)}.gcard.tc .cp span{color:var(--tc);font-weight:700}
+.cap .no.tc{display:inline-block;color:#fff;background:var(--tc);border-radius:999px;padding:4px 10px}
+.mine .it.tc .tt:before{content:"공지 ";color:var(--tc)}
 .gtop{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
 .gtop .grow{flex:1}
 
@@ -528,6 +531,7 @@ const S={mode:"menu",demo:false,teacher:false,code:"",
 const opt=()=>Object.assign({up:1,note:1,file:1,max:3},S.meta.opt||{});
 const nameOf=w=>(w.no>0&&w.no<99?w.no+"번 ":"")+(w.name||"");
 const isMine=w=>w&&w.pid===S.me.pid;
+const isT=w=>!!(w&&/^t_/.test(w.pid||""));
 
 /* ===== 소리 (작고 부드럽게) ===== */
 let AC=null;
@@ -689,11 +693,11 @@ function artTexture(wid,w,cb){
   if(w.kind==="text"){const t=new THREE.CanvasTexture(paperCanvas(w,600,800));t.encoding=THREE.sRGBEncoding;t.anisotropy=4;G3.texC[wid]={key,tex:t};cb(t);return;}
   if(!isImg(w.tex)){cb(null);return;}
   const im=new Image();im.onload=()=>{const t=new THREE.Texture(im);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;t.needsUpdate=true;G3.texC[wid]={key,tex:t};cb(t);};im.src=w.tex;}
-function labelTex(w,i){return cvTex(360,190,(c,W,H)=>{c.fillStyle="#ffffff";c.fillRect(0,0,W,H);c.textBaseline="top";
-  c.font='650 15px "Pretendard Variable",sans-serif';c.fillStyle="#2f6fed";c.fillText(String(i+1).padStart(2,"0"),22,22);
-  c.fillStyle="#86868b";c.fillText((w.kind==="text"?"글":w.hw?"글 · 손글씨":w.kind==="photo"?"그림 · 사진":"그림")+(w.link?(linkKind(w.link)==="video"?"  ▶ 영상":"  ↗ 링크"):""),52,22);
-  c.font='750 28px "Pretendard Variable",sans-serif';c.fillStyle="#1d1d1f";const tl=wrapLines(c,w.title||"",W-44,2);tl.forEach((l,k)=>c.fillText(l,22,50+k*34));
-  c.font='500 18px "Pretendard Variable",sans-serif';c.fillStyle="#424245";c.fillText(nameOf(w),22,62+tl.length*34);});}
+function labelTex(w,i){const T=isT(w);return cvTex(360,190,(c,W,H)=>{c.fillStyle=T?"#e8590c":"#ffffff";c.fillRect(0,0,W,H);c.textBaseline="top";
+  c.font='650 15px "Pretendard Variable",sans-serif';c.fillStyle=T?"#ffffff":"#2f6fed";c.fillText(String(i+1).padStart(2,"0"),22,22);
+  c.fillStyle=T?"rgba(255,255,255,.85)":"#86868b";c.fillText((T?"선생님 공지":w.kind==="text"?"글":w.hw?"글 · 손글씨":w.kind==="photo"?"그림 · 사진":"그림")+(w.link?(linkKind(w.link)==="video"?"  ▶ 영상":"  ↗ 링크"):""),52,22);
+  c.font='750 28px "Pretendard Variable",sans-serif';c.fillStyle=T?"#ffffff":"#1d1d1f";const tl=wrapLines(c,w.title||"",W-44,2);tl.forEach((l,k)=>c.fillText(l,22,50+k*34));
+  c.font='500 18px "Pretendard Variable",sans-serif';c.fillStyle=T?"rgba(255,255,255,.9)":"#424245";c.fillText(nameOf(w),22,62+tl.length*34);});}
 // 포스트잇 한 판 (작품 하나에 그림 한 장 → 그리는 횟수가 적음)
 function drawSlot(c,i){const col=i%2,row=Math.floor(i/2),x=10+col*156+4,y=12+row*148+3;c.save();c.translate(x+66,y+66);
   c.fillStyle="rgba(222,232,252,.95)";c.fillRect(-62,-62,124,124);c.setLineDash([10,7]);c.lineWidth=4;c.strokeStyle="rgba(47,111,237,.9)";c.strokeRect(-62,-62,124,124);c.setLineDash([]);
@@ -714,12 +718,12 @@ const FX=-.2,AY=1.58;
 function buildArt(wid,i){
   const w=S.works[wid],s=G3.lay.slots[i];if(!w||!s)return;const T=THREE,g=geo();
   const A={g:grp(G3.art,s.x,0,s.z),wid,i,slot:s};A.g.rotation.y=s.ry;G3.arts[wid]=A;
-  const[aw,ah]=artSize(w),kind=w.kind,mat=kind==="text"?0:.085,fw=kind==="photo"?.022:kind==="draw"?.03:0;
+  const[aw,ah]=artSize(w),kind=w.kind,tch=isT(w),mat=kind==="text"?0:.085,fw=tch?.045:kind==="photo"?.022:kind==="draw"?.03:0;
   const sh=M(A.g,g.plane,basic({map:g.drop,transparent:true,depthWrite:false}),aw+2*mat+2*fw+.36,ah+2*mat+2*fw+.36,1,FX+.02,AY-.05,.008);
-  if(fw){const fm=w.hw?lam("#e9e5de",{roughness:.6}):kind==="photo"?lam("#1d1d1f",{roughness:.45}):lam("#d9c6a8",{roughness:.6});M(A.g,g.box,fm,aw+2*mat+2*fw,ah+2*mat+2*fw,.045,FX,AY,.03);}
+  if(fw){const fm=tch?lam("#e8590c",{roughness:.45}):w.hw?lam("#e9e5de",{roughness:.6}):kind==="photo"?lam("#1d1d1f",{roughness:.45}):lam("#d9c6a8",{roughness:.6});M(A.g,g.box,fm,aw+2*mat+2*fw,ah+2*mat+2*fw,.045,FX,AY,.03);}
   if(mat)M(A.g,g.plane,basic({color:C("#f6f5f2")}),aw+2*mat,ah+2*mat,1,FX,AY,.054);
-  const am=basic({color:0xffffff});const art=M(A.g,g.plane,am,aw,ah,1,FX,AY,kind==="text"?.012:.056);art.userData.wid=wid;A.art=art;G3.pick.push(art);
-  if(kind==="text"){const back=M(A.g,g.box,lam("#e9e3d9"),aw,ah,.008,FX,AY,.006);}
+  const am=basic({color:0xffffff});const art=M(A.g,g.plane,am,aw,ah,1,FX,AY,kind==="text"&&!fw?.012:.056);art.userData.wid=wid;A.art=art;G3.pick.push(art);
+  if(kind==="text"){const back=M(A.g,g.box,lam("#e9e3d9"),aw,ah,.008,FX,AY,fw?.05:.006);}
   artTexture(wid,w,t=>{if(t){am.map=t;am.needsUpdate=true;}else am.color=C("#ddd6cb");});
   const wash=M(A.g,g.plane,basic({map:g.wash,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.34}),2.1,2.7,1,FX+.25,AY+.4,.004);
   A.lab=M(A.g,g.plane,basic({map:labelTex(w,i)}),.36,.19,1,.66,1.06,.012);A.lab.userData.wid=wid;G3.pick.push(A.lab);
@@ -923,7 +927,7 @@ function renderViewer(all){const wid=S.view,w=S.works[wid];if(!w)return;const i=
   else{const src=S.full[wid]||(isImg(w.tex)?w.tex:"");st+=`<div class="frame ${w.kind==="photo"?(w.hw?"photo hand":"photo"):"draw"}"><img id="vImg" alt="${esc(w.title)}" src="${src}"></div><button class="zbtn" id="vZoom"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5M11 8.5v5M8.5 11h5"/></svg>크게 보기</button>`;}
   if(S.order.length>1)st+='<button class="navb l" id="vPrev" title="이전 작품 (←)">‹</button><button class="navb r" id="vNext" title="다음 작품 (→)">›</button>';
   $("vStage").innerHTML=st;{const zb=$("vZoom");if(zb)zb.onclick=openZoom;const vi=$("vImg");if(vi)vi.onclick=openZoom;}
-  $("vCap").innerHTML=`<div class="no">NO. ${String(i+1).padStart(2,"0")} · ${w.kind==="text"?"글":w.hw?"글 (손글씨)":w.kind==="photo"?"그림 (종이)":"그림"}</div><h2>${esc(w.title)}</h2>
+  $("vCap").innerHTML=`<div class="no${isT(w)?" tc":""}">NO. ${String(i+1).padStart(2,"0")} · ${isT(w)?"선생님 공지":w.kind==="text"?"글":w.hw?"글 (손글씨)":w.kind==="photo"?"그림 (종이)":"그림"}</div><h2>${esc(w.title)}</h2>
     <div class="by">${esc(nameOf(w))}${isMine(w)?' <span>· 내 작품</span> <button class="btn sm" id="vEdit" style="margin-left:auto">고치기</button>':""}</div>${w.say?`<p class="say">${esc(w.say)}</p>`:""}${w.link&&cleanLink(w.link)?(()=>{const t=LINKTXT[linkKind(w.link)];return `<a class="lnk" href="${esc(cleanLink(w.link))}" target="_blank" rel="noopener noreferrer">${t[0]} <small>${t[1]}</small></a>`;})():""}`;
   if($("vPrev")){$("vPrev").onclick=()=>stepViewer(-1);$("vNext").onclick=()=>stepViewer(1);}
   {const eb=$("vEdit");if(eb)eb.onclick=()=>{const k=S.view;closeViewer();startEdit(k);};}
@@ -979,7 +983,7 @@ function renderUploadState(){const o=opt(),n=mineWorks().length;$("upCount").tex
   if(UP.edit){$("upGo").disabled=false;return;}
   $("upGo").disabled=n>=o.max&&!S.teacher;$("upMsg").textContent=n>=o.max&&!S.teacher?`작품은 ${o.max}개까지 걸 수 있어요. 바꾸고 싶으면 아래에서 걸린 작품을 내려 주세요.`:"";}
 function renderMine(){const ids=mineWorks();$("upMine").innerHTML=ids.length?'<label style="margin-top:0">내가 건 작품</label>'+ids.map(k=>{const w=S.works[k];
-  return `<div class="it">${w.kind==="text"?`<div class="thumb">글</div>`:`<img class="thumb" src="${isImg(w.tex)?w.tex:""}" alt="">`}<span class="tt">${esc(w.title)}</span><button class="btn sm" data-go="${esc(k)}">가 보기</button><button class="btn sm" data-edit="${esc(k)}">고치기</button><button class="btn sm warn" data-down="${esc(k)}">내리기</button></div>`;}).join(""):"";
+  return `<div class="it${isT(w)?" tc":""}">${w.kind==="text"?`<div class="thumb">글</div>`:`<img class="thumb" src="${isImg(w.tex)?w.tex:""}" alt="">`}<span class="tt">${esc(w.title)}</span><button class="btn sm" data-go="${esc(k)}">가 보기</button><button class="btn sm" data-edit="${esc(k)}">고치기</button><button class="btn sm warn" data-down="${esc(k)}">내리기</button></div>`;}).join(""):"";
   renderUploadState();}
 $("upMine").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
   if(b.dataset.go){$("upload").hidden=true;teleportToWork(b.dataset.go,true);}
@@ -1085,7 +1089,7 @@ async function submitWork(){if(submitting)return;const m=$("upMsg"),title=$("upT
 /* ===== 안내도 ===== */
 function renderGuide(){const n=S.order.length;$("gInfo").textContent=n?`작품 ${n}점 · 지금 ${1+Object.keys(G3.others).length}명이 관람하고 있어요`:"아직 걸린 작품이 없어요. 첫 작품을 걸어 볼까요?";
   $("gGrid").innerHTML=S.order.map((k,i)=>{const w=S.works[k];const im=w.kind==="text"?`<div class="im txt">${esc(w.title)}</div>`:`<div class="im" style="background-image:url('${isImg(w.tex)?w.tex:""}')"></div>`;
-    return `<button class="gcard ${isMine(w)?"me":""}" data-w="${esc(k)}">${im}<div class="cp"><b>${esc(w.title)}</b><span>${String(i+1).padStart(2,"0")} · ${esc(nameOf(w))}</span></div></button>`;}).join("");}
+    return `<button class="gcard ${isT(w)?"tc":isMine(w)?"me":""}" data-w="${esc(k)}">${im}<div class="cp"><b>${esc(w.title)}</b><span>${String(i+1).padStart(2,"0")} · ${isT(w)?"선생님 공지":esc(nameOf(w))}</span></div></button>`;}).join("");}
 $("gGrid").addEventListener("click",e=>{const b=e.target.closest("[data-w]");if(!b)return;$("guide").hidden=true;teleportToWork(b.dataset.w,false);});
 $("gQuiet").onclick=()=>{const c=S.order.filter(k=>!isMine(S.works[k]));if(!c.length){toast("아직 친구 작품이 없어요.");return;}
   const cnt=k=>noteList(k).length,min=Math.min(...c.map(cnt)),pick=c.filter(k=>cnt(k)===min);const wid=pick[Math.floor(Math.random()*pick.length)];
@@ -1249,7 +1253,7 @@ $("bJoin").onclick=async()=>{const m=$("mJoin");m.textContent="";const code=digi
   LS.set("gl_last",JSON.stringify({code,no,name}));S.works={};S.notes={};worksChanged();showLook(meta.title||"우리 반 전시관");};
 $("bEnter").onclick=()=>{ac();enterMuseum();};
 $("bLkBack").onclick=()=>{S.mode="menu";$("look").hidden=true;$("menu").hidden=false;$("veil").style.opacity="1";if(G3.me){disposeAvatar(G3.me);G3.me=null;}cam.pos=null;if(!S.demo)loadSample();S.demo=false;S.teacher=false;};
-$("bDemo").onclick=()=>{S.demo=true;S.teacher=true;S.code="";S.me={pid:"me",no:0,name:"나",look:savedLook()};loadSample();showLook("혼자 둘러보기");};
+$("bDemo").onclick=()=>{S.demo=true;S.teacher=true;S.code="";S.me={pid:"t_demo",no:0,name:"선생님",look:savedLook()};loadSample();showLook("혼자 둘러보기");};
 $("tTabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;$("tTabs").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));$("tNew").hidden=b.dataset.t!=="new";$("tRe").hidden=b.dataset.t!=="re";$("mTea").textContent="";};
 function renderSaved(){const L=LS.json("gl_rooms",[]);$("savedList").innerHTML=L.length?L.slice(-6).reverse().map(r=>`<button data-c="${esc(r.c)}"><b>${esc(r.t)}</b><span>${esc(r.c)}</span></button>`).join("")+'<p class="hint" style="margin:.2em 0 0">이 기기에서 연 전시관이에요. 누르면 바로 들어가요.</p>':"";}
 $("savedList").onclick=e=>{const b=e.target.closest("button");if(!b)return;const r=LS.json("gl_rooms",[]).find(x=>x.c===b.dataset.c);if(r)teacherOpen(r.c,null,r.p);};
