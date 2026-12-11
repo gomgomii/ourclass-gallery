@@ -180,7 +180,7 @@ kbd{font-family:var(--sans);font-size:11px;font-weight:600;color:var(--mute);bor
 .compose .starts button{flex:0 0 auto;border:1px solid var(--line2);background:#fff;border-radius:999px;height:30px;padding:0 12px;font-size:12px;font-weight:600;color:var(--ink2)}
 .compose .starts button:hover{border-color:var(--accent);color:var(--accent)}
 .compose .pad{display:flex;gap:12px;align-items:stretch}
-.compose textarea{flex:1;height:86px;resize:none;font-family:var(--pen);font-size:23px;line-height:1.15;border:0;border-radius:3px;padding:10px 12px;box-shadow:0 8px 16px -8px rgba(0,0,0,.35);background:var(--nc,#ffe27a)}
+.compose textarea{flex:1;height:104px;resize:none;font-family:var(--pen);font-size:23px;line-height:1.15;border:0;border-radius:3px;padding:10px 12px;box-shadow:0 8px 16px -8px rgba(0,0,0,.35);background:var(--nc,#ffe27a)}
 .compose textarea:focus{box-shadow:0 8px 16px -8px rgba(0,0,0,.35),0 0 0 3px rgba(47,111,237,.3)}
 .compose .side2{display:flex;flex-direction:column;gap:8px;justify-content:space-between}
 .compose .cols{display:grid;grid-template-columns:repeat(3,22px);gap:6px}
@@ -948,11 +948,11 @@ function renderCompose(){const w=S.works[S.view],el=$("vCompose");if(!w)return;
   if(!opt().note&&!S.teacher){el.innerHTML='<p class="note">지금은 포스트잇을 붙일 수 없어요. 선생님이 열어 주면 붙일 수 있어요.</p>';return;}
   const keep=$("nText")?$("nText").value:"";
   el.innerHTML=`<div class="ttl">이 작품에 포스트잇 붙이기<span>한 작품에 3장까지</span></div><div class="starts">${STARTS.map((s,i)=>`<button data-s="${i}">${esc(s.replace(/: $/,""))}</button>`).join("")}</div>
-   <div class="pad"><textarea id="nText" maxlength="80" placeholder="감상을 짧게 적어요" style="--nc:${NOTEC[ncol]}"></textarea>
+   <div class="pad"><textarea id="nText" maxlength="120" placeholder="감상을 짧게 적어요" style="--nc:${NOTEC[ncol]}"></textarea>
    <div class="side2"><div class="cols">${NOTEC.map((c,i)=>`<button data-c="${i}" class="${i===ncol?"on":""}" style="background:${c}" title="포스트잇 색"></button>`).join("")}</div><button class="btn acc" id="nGo">붙이기</button></div></div>
-   <div class="meta"><span>내 이름이 함께 보여요 · 친구가 읽고 기분 좋을 말로</span><span id="nLen">0/80</span></div>`;
-  const ta=$("nText");ta.value=keep;$("nLen").textContent=ta.value.length+"/80";
-  ta.oninput=()=>{$("nLen").textContent=ta.value.length+"/80";};
+   <div class="meta"><span>내 이름이 함께 보여요 · 친구가 읽고 기분 좋을 말로</span><span id="nLen">0/120</span></div>`;
+  const ta=$("nText");ta.value=keep;$("nLen").textContent=ta.value.length+"/120";
+  ta.oninput=()=>{$("nLen").textContent=ta.value.length+"/120";};
   ta.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();postNote();}};
   el.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{ta.value=STARTS[+b.dataset.s]+ta.value.replace(/^[^:]*: /,"");ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);ta.oninput();});
   el.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{ncol=+b.dataset.c;LS.set("gl_nc",ncol);el.querySelectorAll("[data-c]").forEach(x=>x.classList.toggle("on",x===b));ta.style.setProperty("--nc",NOTEC[ncol]);});
@@ -962,7 +962,7 @@ async function postNote(){const ta=$("nText");if(!ta||posting)return;const t=ta.
   if(t.length<2){toast("포스트잇에 감상을 적어 주세요.");ta.focus();return;}
   if(BAD.test(t.replace(/\s/g,""))||MEAN.test(t.replace(/\s/g,""))){toast("친구가 읽고 기분 좋을 말로 바꿔 볼까요?",3200);ta.focus();return;}
   const mineN=noteList(wid).filter(n=>n.pid===S.me.pid).length;if(mineN>=3&&!S.teacher){toast("한 작품에는 포스트잇을 3장까지 붙일 수 있어요.");return;}
-  posting=true;try{await api.addNote(wid,{pid:S.me.pid,no:S.me.no||0,name:S.me.name,text:t,c:ncol});ta.value="";$("nLen").textContent="0/80";SFX.stick();
+  posting=true;try{await api.addNote(wid,{pid:S.me.pid,no:S.me.no||0,name:S.me.name,text:t,c:ncol});ta.value="";$("nLen").textContent="0/120";SFX.stick();
     const sc=$("vNotes").parentElement;setTimeout(()=>sc.scrollTo({top:sc.scrollHeight,behavior:"smooth"}),60);}catch(e){fail(e);}posting=false;}
 $("vX").onclick=closeViewer;
 $("viewer").addEventListener("pointerdown",e=>{if(e.target===$("viewer"))closeViewer();});
