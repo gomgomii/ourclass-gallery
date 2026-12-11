@@ -1074,7 +1074,7 @@ function renderTeach(){const o=opt();
       ${tg("up","작품 걸기 열기","끄면 아이들이 새 작품을 걸 수 없어요 (보기·포스트잇은 그대로)",o.up)}
       ${tg("note","포스트잇 붙이기 열기","끄면 감상만 할 수 있어요",o.note)}
       ${tg("file","그림 사진 올리기 허용","사진(종이 그림·동영상 캡처) 올리기. 끄면 화면에서 그리기와 글쓰기만 돼요",o.file)}
-      <div class="sw2"><div>한 사람이 걸 수 있는 작품 수<small>이미 더 많이 건 작품은 그대로 둬요</small></div><div class="chips" id="tMax">${[1,2,3,4,5].map(n=>`<button data-m="${n}" class="${n===(o.max|0)?"on":""}">${n}</button>`).join("")}</div></div>
+      <div class="sw2"><div>한 사람이 걸 수 있는 작품 수<small>이미 더 많이 건 작품은 그대로 둬요</small></div><div class="chips" id="tMax">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button data-m="${n}" class="${n===(o.max|0)?"on":""}">${n}</button>`).join("")}</div></div>
       <div class="sw2"><div>전시관 닫고 모두 지우기<small>작품·포스트잇이 모두 지워지고 되돌릴 수 없어요</small></div><button class="btn warn" id="tKill">모두 지우기</button></div>`;
     $("tTitleGo").onclick=()=>{const t=$("tTitle").value.trim();if(!t)return;api.meta({title:t}).then(()=>toast("전시 이름을 바꿨어요.")).catch(fail);
       if(!S.demo){const L=LS.json("gl_rooms",[]);const r=L.find(x=>x.c===S.code);if(r){r.t=t;LS.set("gl_rooms",JSON.stringify(L));}}};
