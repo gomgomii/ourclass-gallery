@@ -162,6 +162,7 @@ kbd{font-family:var(--sans);font-size:11px;font-weight:600;color:var(--mute);bor
 .cap .by{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:650}
 .cap .by:before{content:"";width:26px;height:26px;border-radius:50%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232f6fed' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='9' r='3.5'/%3E%3Cpath d='M5.5 19c1.2-3 3.6-4.5 6.5-4.5s5.3 1.5 6.5 4.5'/%3E%3C/svg%3E") center/16px no-repeat,linear-gradient(135deg,#e8eefc,#d5e0fb);flex:none}
 .cap .by span{color:var(--mute);font-weight:500}
+.cap .lnk{display:inline-flex;align-items:center;gap:8px;margin:14px 0 0;height:44px;padding:0 16px;border-radius:12px;background:var(--accent);color:#fff;font-weight:700;font-size:15px;text-decoration:none}.cap .lnk:hover{background:var(--accent2)}.cap .lnk small{font-weight:500;opacity:.8;font-size:12px}
 .cap .say{font-size:15px;line-height:1.7;color:var(--ink2);margin:14px 0 0;padding:12px 14px;background:var(--bg);border-radius:12px}
 .side h4{font-size:15px;font-weight:700;letter-spacing:-.02em;margin:0 0 12px;display:flex;justify-content:space-between;align-items:center}
 .notes{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:14px;padding:4px 2px 14px}
@@ -411,7 +412,7 @@ kbd{font-family:var(--sans);font-size:11px;font-weight:600;color:var(--mute);bor
     <div class="body" id="upBody">
       <div class="kinds" id="upKinds">
         <button data-k="draw" class="on"><span class="i"><svg class="" viewBox="0 0 24 24"><path d="M14.5 4.5l5 5-8 8-5-5z"/><path d="M6.5 12.5c-2 .5-3 2.5-3 5.5 3 0 5-1 5.5-3"/></svg></span><div>그림 그리기<small>여기서 바로 그려요</small></div></button>
-        <button data-k="photo"><span class="i"><svg class="" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M20.5 15.5l-4.5-4.5-8 8"/></svg></span><div>그림 사진 올리기<small>종이에 그린 그림</small></div></button>
+        <button data-k="photo"><span class="i"><svg class="" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M20.5 15.5l-4.5-4.5-8 8"/></svg></span><div>사진 올리기<small>종이 그림·동영상 캡처</small></div></button>
         <button data-k="text"><span class="i"><svg class="" viewBox="0 0 24 24"><path d="M15.5 4.5l4 4L9 19H5v-4z"/><path d="M13 7l4 4"/></svg></span><div>글 쓰기<small>시·이야기·생각</small></div></button>
       </div>
       <div class="upgrid">
@@ -429,7 +430,7 @@ kbd{font-family:var(--sans);font-size:11px;font-weight:600;color:var(--mute);bor
             </div>
           </div>
           <div id="edPhoto" hidden>
-            <div class="drop" id="phDrop"><span class="big"><svg class="" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M20.5 15.5l-4.5-4.5-8 8"/></svg></span><b id="phHead">종이에 그린 그림을 사진으로 올려요</b><span>얼굴이나 이름표가 찍힌 사진은 올리지 않아요.</span><button class="btn pri" id="phPick">사진 고르기</button></div><input type="file" id="phFile" accept="image/*" hidden>
+            <div class="drop" id="phDrop"><span class="big"><svg class="" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M20.5 15.5l-4.5-4.5-8 8"/></svg></span><b id="phHead">종이 그림이나 동영상 캡처를 올려요</b><span>얼굴이나 이름표가 찍힌 사진은 올리지 않아요.</span><button class="btn pri" id="phPick">사진 고르기</button></div><input type="file" id="phFile" accept="image/*" hidden>
             <div class="dtools" id="phTools" hidden><button class="btn sm" id="phRot">↻ 돌리기</button><button class="btn sm" id="phAgain">다른 사진</button><button class="btn sm" id="phClr" hidden>글씨 또렷하게: 켬</button></div>
           </div>
           <div id="edText" class="tw" hidden>
@@ -441,6 +442,7 @@ kbd{font-family:var(--sans);font-size:11px;font-weight:600;color:var(--mute);bor
         <div>
           <label for="upTitle">작품 제목</label><input id="upTitle" maxlength="30" placeholder="예) 눈 오는 날의 운동장">
           <label for="upSay">작가의 말 <span style="font-weight:500">(하고 싶을 때만)</span></label><textarea id="upSay" maxlength="120" rows="3" placeholder="이 작품을 만들 때 어떤 마음이었나요?"></textarea>
+          <label for="upLink">링크 <span style="font-weight:500">(동영상·블로그 주소가 있을 때만)</span></label><input id="upLink" type="url" maxlength="400" placeholder="예) 구글 드라이브 동영상 공유 주소" autocomplete="off">
           <button class="btn pri" id="upGo" style="width:100%;margin-top:14px">벽에 걸기</button>
           <p class="msg" id="upMsg"></p>
           <div class="mine" id="upMine"></div>
@@ -491,6 +493,9 @@ function hash(s){let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s);});}
 function rnd(seed){let s=seed>>>0||1;return()=>{s^=s<<13;s>>>=0;s^=s>>17;s^=s<<5;s>>>=0;return s/4294967296;};}
 function seedOf(str){return parseInt(hash(String(str)),36)>>>0;}
+function cleanLink(v){v=String(v||"").trim();if(!/^https?:\/\//i.test(v)&&/^[\w.-]+\.[a-z]{2,}\//i.test(v))v="https://"+v;try{const u=new URL(v);if(u.protocol!=="https:"&&u.protocol!=="http:")return "";return u.href.slice(0,400);}catch(e){return "";}}
+function linkKind(v){try{const h=new URL(v).hostname;if(/(^|\.)drive\.google\.com$/.test(h)||/youtu\.?be/.test(h)||/vimeo\.com$/.test(h))return "video";if(/blog\.naver\.com$/.test(h)||/tistory\.com$/.test(h)||/brunch\.co\.kr$/.test(h))return "blog";}catch(e){}return "link";}
+const LINKTXT={video:["▶ 동영상 보기","새 창에서 열려요"],blog:["글 전체 읽기 ↗","블로그가 새 창에서 열려요"],link:["링크 열기 ↗","새 창에서 열려요"]};
 const isImg=s=>typeof s==="string"&&/^data:image\/(jpeg|png|webp);base64,/.test(s);
 let toastT=0;
 function toast(t,ms){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove("on"),ms||2600);}
@@ -685,7 +690,7 @@ function artTexture(wid,w,cb){
   const im=new Image();im.onload=()=>{const t=new THREE.Texture(im);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;t.needsUpdate=true;G3.texC[wid]={key,tex:t};cb(t);};im.src=w.tex;}
 function labelTex(w,i){return cvTex(360,190,(c,W,H)=>{c.fillStyle="#ffffff";c.fillRect(0,0,W,H);c.textBaseline="top";
   c.font='650 15px "Pretendard Variable",sans-serif';c.fillStyle="#2f6fed";c.fillText(String(i+1).padStart(2,"0"),22,22);
-  c.fillStyle="#86868b";c.fillText(w.kind==="text"?"글":w.hw?"글 · 손글씨":w.kind==="photo"?"그림 · 종이":"그림",52,22);
+  c.fillStyle="#86868b";c.fillText((w.kind==="text"?"글":w.hw?"글 · 손글씨":w.kind==="photo"?"그림 · 사진":"그림")+(w.link?(linkKind(w.link)==="video"?"  ▶ 영상":"  ↗ 링크"):""),52,22);
   c.font='750 28px "Pretendard Variable",sans-serif';c.fillStyle="#1d1d1f";const tl=wrapLines(c,w.title||"",W-44,2);tl.forEach((l,k)=>c.fillText(l,22,50+k*34));
   c.font='500 18px "Pretendard Variable",sans-serif';c.fillStyle="#424245";c.fillText(nameOf(w),22,62+tl.length*34);});}
 // 포스트잇 한 판 (작품 하나에 그림 한 장 → 그리는 횟수가 적음)
@@ -887,7 +892,7 @@ const fail=e=>{console.warn(e);toast("저장하지 못했어요. 인터넷이 �
 S.full={};
 let wcT=0;
 function worksChanged(){clearTimeout(wcT);wcT=setTimeout(()=>{
-  S.order=Object.keys(S.works).filter(k=>S.works[k]&&S.works[k].title).sort((a,b)=>{const A=S.works[a],B=S.works[b];return((A.no||999)-(B.no||999))||((A.t||0)-(B.t||0))||(a<b?-1:1);});
+  S.order=Object.keys(S.works).filter(k=>S.works[k]&&S.works[k].title).sort((a,b)=>{const A=S.works[a],B=S.works[b],ta=/^t_/.test(A.pid||"")?0:1,tb=/^t_/.test(B.pid||"")?0:1;return(ta-tb)||((A.no||999)-(B.no||999))||((A.t||0)-(B.t||0))||(a<b?-1:1);});
   rebuildArts();if(S.view&&!S.works[S.view])closeViewer();else if(S.view)renderViewer(false);
   if(!$("guide").hidden)renderGuide();if(!$("upload").hidden)renderMine();if(!$("teach").hidden)renderTeach();},80);}
 function notesChanged(wid){if(G3.arts[wid])refreshNotes3(wid);if(S.view===wid)renderNotes();if(!$("teach").hidden&&tPanel!=="set")renderTeach();if(S.tour)tourCaption();}
@@ -915,7 +920,7 @@ function renderViewer(all){const wid=S.view,w=S.works[wid];if(!w)return;const i=
   if(S.order.length>1)st+='<button class="navb l" id="vPrev" title="이전 작품 (←)">‹</button><button class="navb r" id="vNext" title="다음 작품 (→)">›</button>';
   $("vStage").innerHTML=st;{const zb=$("vZoom");if(zb)zb.onclick=openZoom;const vi=$("vImg");if(vi)vi.onclick=openZoom;}
   $("vCap").innerHTML=`<div class="no">NO. ${String(i+1).padStart(2,"0")} · ${w.kind==="text"?"글":w.hw?"글 (손글씨)":w.kind==="photo"?"그림 (종이)":"그림"}</div><h2>${esc(w.title)}</h2>
-    <div class="by">${esc(nameOf(w))}${isMine(w)?' <span>· 내 작품</span>':""}</div>${w.say?`<p class="say">${esc(w.say)}</p>`:""}`;
+    <div class="by">${esc(nameOf(w))}${isMine(w)?' <span>· 내 작품</span>':""}</div>${w.say?`<p class="say">${esc(w.say)}</p>`:""}${w.link&&cleanLink(w.link)?(()=>{const t=LINKTXT[linkKind(w.link)];return `<a class="lnk" href="${esc(cleanLink(w.link))}" target="_blank" rel="noopener noreferrer">${t[0]} <small>${t[1]}</small></a>`;})():""}`;
   if($("vPrev")){$("vPrev").onclick=()=>stepViewer(-1);$("vNext").onclick=()=>stepViewer(1);}
   renderNotes();if(all)renderCompose();}
 function stepViewer(d){const n=S.order.length;if(!n)return;const i=S.order.indexOf(S.view);const wid=S.order[(i+d+n)%n];S.view=wid;renderViewer(true);loadFull(wid);SFX.tap();
@@ -976,7 +981,7 @@ const isHW=()=>UP.kind==="text"&&UP.tm==="photo";
 function setKind(k){UP.kind=k;$("upKinds").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.k===k));
   const hw=isHW(),ph=k==="photo"||hw;$("edDraw").hidden=k!=="draw";$("edPhoto").hidden=!ph;$("edText").hidden=k!=="text"||hw;$("txMode").hidden=k!=="text";
   $("txMode").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.m===UP.tm));
-  const hd=$("phHead");if(hd)hd.textContent=hw?"손으로 쓴 글을 사진으로 올려요":"종이에 그린 그림을 사진으로 올려요";
+  const hd=$("phHead");if(hd)hd.textContent=hw?"손으로 쓴 글을 사진으로 올려요":"종이 그림이나 동영상 캡처를 올려요";
   $("phClr").hidden=!hw;$("phClr").textContent="글씨 또렷하게: "+(PH.clear?"켬":"끔");$("phClr").classList.toggle("pri",PH.clear);
   $("upTitle").placeholder=k==="text"?"예) 겨울이 좋은 이유":"예) 눈 오는 날의 운동장";if(PH.img&&ph)showPhoto();}
 function initUpload(){UP.inited=true;
@@ -1033,13 +1038,14 @@ async function submitWork(){if(submitting)return;const m=$("upMsg"),title=$("upT
   if(!title)return msg("작품 제목을 적어 주세요."),$("upTitle").focus();
   if(BAD.test((title+say).replace(/\s/g,"")))return msg("제목이나 작가의 말을 친구가 읽기 좋은 말로 바꿔 볼까요?");
   const hw=isHW(),kind=hw?"photo":UP.kind;const w={kind,title,pid:S.me.pid,no:S.me.no||0,name:S.me.name};if(hw)w.hw=1;if(say)w.say=say;let full=null;
+  {const lk=$("upLink").value.trim();if(lk){const u=cleanLink(lk);if(!u)return msg("링크는 https:// 로 시작하는 주소를 그대로 붙여 넣어 주세요."),$("upLink").focus();w.link=u;}}
   if(kind==="text"){const t=$("txBody").value.replace(/\s+$/,"");if(t.trim().length<2)return msg("글 내용을 적어 주세요.");if(BAD.test(t.replace(/\s/g,"")))return msg("친구가 읽기 좋은 말로 바꿔 볼까요?");
     w.text=t;w.paper=UP.paper;w.font=UP.font;}
   else{const src=kind==="draw"?$("dcv"):photoCanvas();if(kind==="draw"&&!D.dirty)return msg("아직 그린 것이 없어요.");if(!src)return msg(hw?"손으로 쓴 글을 찍은 사진을 골라 주세요.":"올릴 사진을 골라 주세요.");
     full=jpeg(src,hw?1600:1400,.85);if(full.length>1400000)full=jpeg(src,1100,.78);w.tex=jpeg(src,512,.8);w.ar=+(src.width/src.height).toFixed(3);}
   submitting=true;$("upGo").disabled=true;msg("");$("upGo").textContent="거는 중…";
   try{const wid=await api.addWork(w,full);SFX.hang();
-    $("upTitle").value="";$("upSay").value="";if(kind==="text")$("txBody").value="";else if(kind==="draw")dReset(D.land);else{PH.img=null;$("phDrop").innerHTML='<b>걸었어요!</b><button class="btn pri" id="phPick2">다른 사진 고르기</button>';$("phTools").hidden=true;const b=$("phPick2");if(b)b.onclick=()=>$("phFile").click();}
+    $("upTitle").value="";$("upSay").value="";$("upLink").value="";if(kind==="text")$("txBody").value="";else if(kind==="draw")dReset(D.land);else{PH.img=null;$("phDrop").innerHTML='<b>걸었어요!</b><button class="btn pri" id="phPick2">다른 사진 고르기</button>';$("phTools").hidden=true;const b=$("phPick2");if(b)b.onclick=()=>$("phFile").click();}
     $("upload").hidden=true;toast("작품을 벽에 걸었어요! 내 작품 앞으로 데려다줄게요.",3000);setTimeout(()=>teleportToWork(wid,false),700);}
   catch(e){fail(e);}submitting=false;$("upGo").textContent="벽에 걸기";renderUploadState();}
 
@@ -1067,7 +1073,7 @@ function renderTeach(){const o=opt();
       <label for="tTitle">전시 이름</label><div class="row"><input id="tTitle" maxlength="24" value="${esc(S.meta.title||"")}"><button class="btn" id="tTitleGo" style="flex:0 0 auto">바꾸기</button></div>
       ${tg("up","작품 걸기 열기","끄면 아이들이 새 작품을 걸 수 없어요 (보기·포스트잇은 그대로)",o.up)}
       ${tg("note","포스트잇 붙이기 열기","끄면 감상만 할 수 있어요",o.note)}
-      ${tg("file","그림 사진 올리기 허용","종이에 그린 그림을 사진으로 올리기. 끄면 화면에서 그리기와 글쓰기만 돼요",o.file)}
+      ${tg("file","그림 사진 올리기 허용","사진(종이 그림·동영상 캡처) 올리기. 끄면 화면에서 그리기와 글쓰기만 돼요",o.file)}
       <div class="sw2"><div>한 사람이 걸 수 있는 작품 수<small>이미 더 많이 건 작품은 그대로 둬요</small></div><div class="chips" id="tMax">${[1,2,3,4,5].map(n=>`<button data-m="${n}" class="${n===(o.max|0)?"on":""}">${n}</button>`).join("")}</div></div>
       <div class="sw2"><div>전시관 닫고 모두 지우기<small>작품·포스트잇이 모두 지워지고 되돌릴 수 없어요</small></div><button class="btn warn" id="tKill">모두 지우기</button></div>`;
     $("tTitleGo").onclick=()=>{const t=$("tTitle").value.trim();if(!t)return;api.meta({title:t}).then(()=>toast("전시 이름을 바꿨어요.")).catch(fail);
