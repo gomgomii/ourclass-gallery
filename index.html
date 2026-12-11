@@ -242,6 +242,7 @@ kbd{font-family:var(--sans);font-size:11px;font-weight:600;color:var(--mute);bor
 .drop .big svg{width:24px;height:24px;fill:none;stroke:var(--accent);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .drop img{max-width:100%;max-height:min(46vh,calc(100vh - 420px));box-shadow:0 10px 30px -10px rgba(0,0,0,.3)}
 .tw textarea{min-height:300px;resize:vertical;line-height:1.8;font-size:17px}
+.edbar{display:flex;align-items:center;gap:10px;background:rgba(47,111,237,.08);color:var(--accent2);border-radius:12px;padding:10px 14px;font-size:14px;font-weight:650;margin:0 0 12px}
 .mine{margin-top:20px;border-top:1px solid var(--line);padding-top:6px}
 .mine .it{display:flex;gap:10px;align-items:center;padding:8px 0}
 .thumb{width:46px;height:46px;border-radius:10px;object-fit:cover;background:var(--bg);border:1px solid var(--line);flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--mute);overflow:hidden}
@@ -408,7 +409,7 @@ kbd{font-family:var(--sans);font-size:11px;font-weight:600;color:var(--mute);bor
 
 <section id="upload" class="ov" hidden>
   <div class="sheet">
-    <header><h2>내 작품 걸기</h2><span class="hint" id="upCount" style="margin:0"></span><button class="x" id="upX">✕</button></header>
+    <header><h2 id="upH">내 작품 걸기</h2><button class="btn sm" id="upCancel" hidden>고치기 그만</button><span class="hint" id="upCount" style="margin:0"></span><button class="x" id="upX">✕</button></header>
     <div class="body" id="upBody">
       <div class="kinds" id="upKinds">
         <button data-k="draw" class="on"><span class="i"><svg class="" viewBox="0 0 24 24"><path d="M14.5 4.5l5 5-8 8-5-5z"/><path d="M6.5 12.5c-2 .5-3 2.5-3 5.5 3 0 5-1 5.5-3"/></svg></span><div>그림 그리기<small>여기서 바로 그려요</small></div></button>
@@ -866,7 +867,7 @@ const room=()=>net.db.ref("rooms/"+S.code);
 const TS=()=>S.demo?Date.now():firebase.database.ServerValue.TIMESTAMP;
 function listen(){const r=room(),on=(ref,ev,fn)=>{ref.on(ev,fn,()=>{});net.refs.push([ref,ev,fn]);};
   on(r.child("meta"),"value",s=>{const m=s.val();if(!m||m.game!==GAME){if(S.mode==="museum"){toast("선생님이 전시관을 닫았어요.",4000);leave();}return;}S.meta=m;applyMeta();});
-  const W=r.child("works");on(W,"child_added",s=>{S.works[s.key]=s.val();worksChanged();});on(W,"child_changed",s=>{S.works[s.key]=s.val();worksChanged();});on(W,"child_removed",s=>{delete S.works[s.key];delete S.full[s.key];worksChanged();});
+  const W=r.child("works");on(W,"child_added",s=>{S.works[s.key]=s.val();worksChanged();});on(W,"child_changed",s=>{const old=S.works[s.key],nv=s.val();S.works[s.key]=nv;if(!old||!nv||old.tex!==nv.tex)delete S.full[s.key];worksChanged();});on(W,"child_removed",s=>{delete S.works[s.key];delete S.full[s.key];worksChanged();});
   const N=r.child("notes");const nf=s=>{S.notes[s.key]=s.val()||{};notesChanged(s.key);};on(N,"child_added",nf);on(N,"child_changed",nf);on(N,"child_removed",s=>{delete S.notes[s.key];notesChanged(s.key);});
   const Pr=r.child("pres");on(Pr,"child_added",s=>presUp(s.key,s.val()));on(Pr,"child_changed",s=>presUp(s.key,s.val()));on(Pr,"child_removed",s=>presDel(s.key));}
 function unlisten(){for(const[ref,ev,fn]of net.refs)ref.off(ev,fn);net.refs=[];}
@@ -878,6 +879,9 @@ function sendPres(force){if(S.demo||!net.pres||S.mode!=="museum")return;const me
 const api={
   async addWork(w,full){if(S.demo){const id="d"+Date.now().toString(36);w.t=Date.now();S.works[id]=w;if(full)S.full[id]=full;worksChanged();return id;}
     const ref=room().child("works").push();if(full)await room().child("full/"+ref.key).set(full);w.t=TS();await ref.set(w);return ref.key;},
+  async editWork(wid,w,full){if(S.demo){S.works[wid]=w;if(full)S.full[wid]=full;worksChanged();return;}
+    if(full){await room().child("full/"+wid).set(full);S.full[wid]=full;}else if(w.kind==="text")await room().child("full/"+wid).remove().catch(()=>{});
+    await room().child("works/"+wid).set(w);},
   async delWork(wid){if(S.demo){delete S.works[wid];delete S.notes[wid];worksChanged();notesChanged(wid);return;}
     await room().update({["works/"+wid]:null,["full/"+wid]:null,["notes/"+wid]:null});},
   async addNote(wid,n){n.t=TS();if(S.demo){const id="n"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);(S.notes[wid]=S.notes[wid]||{})[id]=n;notesChanged(wid);return;}
@@ -920,8 +924,9 @@ function renderViewer(all){const wid=S.view,w=S.works[wid];if(!w)return;const i=
   if(S.order.length>1)st+='<button class="navb l" id="vPrev" title="이전 작품 (←)">‹</button><button class="navb r" id="vNext" title="다음 작품 (→)">›</button>';
   $("vStage").innerHTML=st;{const zb=$("vZoom");if(zb)zb.onclick=openZoom;const vi=$("vImg");if(vi)vi.onclick=openZoom;}
   $("vCap").innerHTML=`<div class="no">NO. ${String(i+1).padStart(2,"0")} · ${w.kind==="text"?"글":w.hw?"글 (손글씨)":w.kind==="photo"?"그림 (종이)":"그림"}</div><h2>${esc(w.title)}</h2>
-    <div class="by">${esc(nameOf(w))}${isMine(w)?' <span>· 내 작품</span>':""}</div>${w.say?`<p class="say">${esc(w.say)}</p>`:""}${w.link&&cleanLink(w.link)?(()=>{const t=LINKTXT[linkKind(w.link)];return `<a class="lnk" href="${esc(cleanLink(w.link))}" target="_blank" rel="noopener noreferrer">${t[0]} <small>${t[1]}</small></a>`;})():""}`;
+    <div class="by">${esc(nameOf(w))}${isMine(w)?' <span>· 내 작품</span> <button class="btn sm" id="vEdit" style="margin-left:auto">고치기</button>':""}</div>${w.say?`<p class="say">${esc(w.say)}</p>`:""}${w.link&&cleanLink(w.link)?(()=>{const t=LINKTXT[linkKind(w.link)];return `<a class="lnk" href="${esc(cleanLink(w.link))}" target="_blank" rel="noopener noreferrer">${t[0]} <small>${t[1]}</small></a>`;})():""}`;
   if($("vPrev")){$("vPrev").onclick=()=>stepViewer(-1);$("vNext").onclick=()=>stepViewer(1);}
+  {const eb=$("vEdit");if(eb)eb.onclick=()=>{const k=S.view;closeViewer();startEdit(k);};}
   renderNotes();if(all)renderCompose();}
 function stepViewer(d){const n=S.order.length;if(!n)return;const i=S.order.indexOf(S.view);const wid=S.order[(i+d+n)%n];S.view=wid;renderViewer(true);loadFull(wid);SFX.tap();
   const sp=artSpot(wid);if(sp){const o={x:sp.x,z:sp.z};collide(o);G3.me.x=o.x;G3.me.z=o.z;G3.me.a=sp.face;faceTo(sp.face);cam.pos=null;sendPres(true);}}
@@ -968,22 +973,44 @@ const mineWorks=()=>S.order.filter(k=>isMine(S.works[k]));
 function openUpload(){if(!opt().up&&!S.teacher){toast("지금은 작품을 걸 수 없어요. 선생님이 열어 주면 걸 수 있어요.",3200);return;}
   if(!UP.inited)initUpload();$("upload").hidden=false;$("prompt").hidden=true;renderUploadState();renderMine();}
 function renderUploadState(){const o=opt(),n=mineWorks().length;$("upCount").textContent=`내가 건 작품 ${n} / ${o.max}`;
+  if(UP.edit&&!(S.works[UP.edit]&&isMine(S.works[UP.edit])))endEdit();
   const pb=$("upKinds").querySelector('[data-k="photo"]');pb.disabled=!o.file&&!S.teacher;if(pb.disabled&&UP.kind==="photo")setKind("draw");
   const tb=$("txMode").querySelector('[data-m="photo"]');tb.disabled=pb.disabled;if(tb.disabled&&UP.tm==="photo"){UP.tm="type";setKind(UP.kind);}
+  if(UP.edit){$("upGo").disabled=false;return;}
   $("upGo").disabled=n>=o.max&&!S.teacher;$("upMsg").textContent=n>=o.max&&!S.teacher?`작품은 ${o.max}개까지 걸 수 있어요. 바꾸고 싶으면 아래에서 걸린 작품을 내려 주세요.`:"";}
 function renderMine(){const ids=mineWorks();$("upMine").innerHTML=ids.length?'<label style="margin-top:0">내가 건 작품</label>'+ids.map(k=>{const w=S.works[k];
-  return `<div class="it">${w.kind==="text"?`<div class="thumb">글</div>`:`<img class="thumb" src="${isImg(w.tex)?w.tex:""}" alt="">`}<span class="tt">${esc(w.title)}</span><button class="btn sm" data-go="${esc(k)}">가 보기</button><button class="btn sm warn" data-down="${esc(k)}">내리기</button></div>`;}).join(""):"";
+  return `<div class="it">${w.kind==="text"?`<div class="thumb">글</div>`:`<img class="thumb" src="${isImg(w.tex)?w.tex:""}" alt="">`}<span class="tt">${esc(w.title)}</span><button class="btn sm" data-go="${esc(k)}">가 보기</button><button class="btn sm" data-edit="${esc(k)}">고치기</button><button class="btn sm warn" data-down="${esc(k)}">내리기</button></div>`;}).join(""):"";
   renderUploadState();}
 $("upMine").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
   if(b.dataset.go){$("upload").hidden=true;teleportToWork(b.dataset.go,true);}
+  if(b.dataset.edit)startEdit(b.dataset.edit);
   if(b.dataset.down)armBtn(b,()=>api.delWork(b.dataset.down).then(()=>toast("작품을 내렸어요.")).catch(fail),"한 번 더 누르면 내려요");});
+/* ----- 고치기 (글쓴 사람만) ----- */
+function setChips(id,attr,v){$(id).querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset[attr]===v));}
+function startEdit(wid){const w=S.works[wid];if(!w||!isMine(w))return;if(!UP.inited)initUpload();
+  UP.edit=wid;UP.keep=null;$("upload").hidden=false;$("prompt").hidden=true;
+  $("upTitle").value=w.title||"";$("upSay").value=w.say||"";$("upLink").value=w.link||"";$("upMsg").textContent="";
+  PH.img=null;PH.rot=0;
+  if(w.kind==="text"){UP.tm="type";UP.paper=w.paper||"plain";UP.font=w.font||"b";setChips("txPaper","p",UP.paper);setChips("txFont","f",UP.font);styleTx();$("txBody").value=w.text||"";setKind("text");}
+  else{UP.keep={kind:w.kind,hw:!!w.hw,tex:w.tex,ar:w.ar};
+    if(w.hw){UP.tm="photo";setKind("text");}else setKind(w.kind);
+    if(w.kind==="draw"){const src=S.full[wid]||w.tex,im=new Image();im.onload=()=>{const land=im.width>=im.height;dReset(land);const c=$("dcv");c.getContext("2d").drawImage(im,0,0,c.width,c.height);D.dirty=false;};im.src=src;if(!S.full[wid])loadFull(wid).then(()=>{if(UP.edit===wid&&!D.dirty&&S.full[wid])im.src=S.full[wid];});}
+    else showKeptPhoto();}
+  $("upH").textContent="작품 고치기";$("upCancel").hidden=false;$("upGo").textContent="고친 내용 저장";
+  let bar=$("edBar");if(!bar){bar=document.createElement("div");bar.id="edBar";bar.className="edbar";$("upBody").prepend(bar);}
+  bar.hidden=false;bar.textContent="‘"+(w.title||"")+"’을(를) 고치고 있어요. 붙어 있는 포스트잇과 걸린 자리는 그대로예요.";
+  renderUploadState();$("upTitle").focus();}
+function showKeptPhoto(){const k=UP.keep;if(!k||!isImg(k.tex))return;$("phDrop").innerHTML=`<img src="${k.tex}" alt=""><button class="btn sm" id="phSwap" style="margin-top:10px">사진 바꾸기</button>`;$("phTools").hidden=true;const b=$("phSwap");if(b)b.onclick=()=>$("phFile").click();}
+function endEdit(){UP.edit=null;UP.keep=null;$("upH").textContent="내 작품 걸기";$("upCancel").hidden=true;$("upGo").textContent="벽에 걸기";const bar=$("edBar");if(bar)bar.hidden=true;}
+function clearUpForm(){$("upTitle").value="";$("upSay").value="";$("upLink").value="";$("txBody").value="";dReset(D.land);PH.img=null;
+  $("phDrop").innerHTML='<b>새 사진을 골라 주세요</b><button class="btn pri" id="phPick3">사진 고르기</button>';$("phTools").hidden=true;const b=$("phPick3");if(b)b.onclick=()=>$("phFile").click();}
 const isHW=()=>UP.kind==="text"&&UP.tm==="photo";
 function setKind(k){UP.kind=k;$("upKinds").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.k===k));
   const hw=isHW(),ph=k==="photo"||hw;$("edDraw").hidden=k!=="draw";$("edPhoto").hidden=!ph;$("edText").hidden=k!=="text"||hw;$("txMode").hidden=k!=="text";
   $("txMode").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.m===UP.tm));
   const hd=$("phHead");if(hd)hd.textContent=hw?"손으로 쓴 글을 사진으로 올려요":"종이 그림이나 동영상 캡처를 올려요";
   $("phClr").hidden=!hw;$("phClr").textContent="글씨 또렷하게: "+(PH.clear?"켬":"끔");$("phClr").classList.toggle("pri",PH.clear);
-  $("upTitle").placeholder=k==="text"?"예) 겨울이 좋은 이유":"예) 눈 오는 날의 운동장";if(PH.img&&ph)showPhoto();}
+  $("upTitle").placeholder=k==="text"?"예) 겨울이 좋은 이유":"예) 눈 오는 날의 운동장";if(PH.img&&ph)showPhoto();else if(ph&&UP.edit&&UP.keep&&UP.keep.kind==="photo"&&UP.keep.hw===hw)showKeptPhoto();}
 function initUpload(){UP.inited=true;
   $("upKinds").onclick=e=>{const b=e.target.closest("button");if(b&&!b.disabled)setKind(b.dataset.k);};
   $("txMode").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;UP.tm=b.dataset.m;setKind("text");};
@@ -1016,7 +1043,8 @@ function initUpload(){UP.inited=true;
   $("txPaper").onclick=e=>{const b=e.target.closest("button");if(!b)return;UP.paper=b.dataset.p;$("txPaper").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));styleTx();};
   $("txFont").onclick=e=>{const b=e.target.closest("button");if(!b)return;UP.font=b.dataset.f;$("txFont").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));styleTx();};
   styleTx();
-  $("upGo").onclick=submitWork;$("upX").onclick=()=>{$("upload").hidden=true;$("cv").focus();};}
+  $("upGo").onclick=submitWork;$("upX").onclick=()=>{$("upload").hidden=true;if(UP.edit){endEdit();clearUpForm();}$("cv").focus();};
+  $("upCancel").onclick=()=>{endEdit();clearUpForm();renderUploadState();};}
 function confirmLose(){toast("그리던 그림이 지워져요. 한 번 더 누르면 바꿔요.");if(D._arm){D._arm=0;return true;}D._arm=1;setTimeout(()=>D._arm=0,3000);return false;}
 function dReset(land){const c=$("dcv");c.width=land?1200:900;c.height=land?900:1200;const x=c.getContext("2d");x.fillStyle="#fffdf9";x.fillRect(0,0,c.width,c.height);D.undo=[];D.dirty=false;D.land=land;}
 function styleTx(){const ta=$("txBody"),pp=PAPERC[UP.paper];ta.className="pp-"+UP.paper;ta.style.fontFamily=FONTF[UP.font];ta.style.fontSize=UP.font==="p"?"24px":"17px";ta.style.color=pp[1];}
@@ -1034,15 +1062,20 @@ function jpeg(src,max,q){const w=src.width,h=src.height,r=Math.min(1,max/Math.ma
 let submitting=false;
 async function submitWork(){if(submitting)return;const m=$("upMsg"),title=$("upTitle").value.replace(/\s+/g," ").trim(),say=$("upSay").value.trim(),o=opt();
   const msg=t=>{m.textContent=t;};
-  if(mineWorks().length>=o.max&&!S.teacher)return msg(`작품은 ${o.max}개까지 걸 수 있어요.`);
+  const ed=UP.edit&&S.works[UP.edit]&&isMine(S.works[UP.edit])?UP.edit:null,ow=ed?S.works[ed]:null;
+  if(!ed&&mineWorks().length>=o.max&&!S.teacher)return msg(`작품은 ${o.max}개까지 걸 수 있어요.`);
   if(!title)return msg("작품 제목을 적어 주세요."),$("upTitle").focus();
   if(BAD.test((title+say).replace(/\s/g,"")))return msg("제목이나 작가의 말을 친구가 읽기 좋은 말로 바꿔 볼까요?");
-  const hw=isHW(),kind=hw?"photo":UP.kind;const w={kind,title,pid:S.me.pid,no:S.me.no||0,name:S.me.name};if(hw)w.hw=1;if(say)w.say=say;let full=null;
+  const hw=isHW(),kind=hw?"photo":UP.kind;const w={kind,title,pid:ow?ow.pid:S.me.pid,no:ow?(ow.no||0):(S.me.no||0),name:ow?ow.name:S.me.name};if(ow&&ow.t)w.t=ow.t;if(hw)w.hw=1;if(say)w.say=say;let full=null;
   {const lk=$("upLink").value.trim();if(lk){const u=cleanLink(lk);if(!u)return msg("링크는 https:// 로 시작하는 주소를 그대로 붙여 넣어 주세요."),$("upLink").focus();w.link=u;}}
   if(kind==="text"){const t=$("txBody").value.replace(/\s+$/,"");if(t.trim().length<2)return msg("글 내용을 적어 주세요.");if(BAD.test(t.replace(/\s/g,"")))return msg("친구가 읽기 좋은 말로 바꿔 볼까요?");
     w.text=t;w.paper=UP.paper;w.font=UP.font;}
+  else if(ow&&UP.keep&&UP.keep.kind===kind&&UP.keep.hw===hw&&(kind==="draw"?!D.dirty:!PH.img)&&isImg(UP.keep.tex)){w.tex=UP.keep.tex;w.ar=UP.keep.ar;}
   else{const src=kind==="draw"?$("dcv"):photoCanvas();if(kind==="draw"&&!D.dirty)return msg("아직 그린 것이 없어요.");if(!src)return msg(hw?"손으로 쓴 글을 찍은 사진을 골라 주세요.":"올릴 사진을 골라 주세요.");
     full=jpeg(src,hw?1600:1400,.85);if(full.length>1400000)full=jpeg(src,1100,.78);w.tex=jpeg(src,512,.8);w.ar=+(src.width/src.height).toFixed(3);}
+  if(ed){submitting=true;$("upGo").disabled=true;msg("");$("upGo").textContent="저장하는 중…";
+    try{if(!S.demo)w.e=firebase.database.ServerValue.TIMESTAMP;await api.editWork(ed,w,full);SFX.hang();endEdit();clearUpForm();$("upload").hidden=true;toast("고친 내용을 저장했어요.",2600);setTimeout(()=>teleportToWork(ed,false),500);}
+    catch(e){fail(e);$("upGo").textContent="고친 내용 저장";}submitting=false;renderUploadState();return;}
   submitting=true;$("upGo").disabled=true;msg("");$("upGo").textContent="거는 중…";
   try{const wid=await api.addWork(w,full);SFX.hang();
     $("upTitle").value="";$("upSay").value="";$("upLink").value="";if(kind==="text")$("txBody").value="";else if(kind==="draw")dReset(D.land);else{PH.img=null;$("phDrop").innerHTML='<b>걸었어요!</b><button class="btn pri" id="phPick2">다른 사진 고르기</button>';$("phTools").hidden=true;const b=$("phPick2");if(b)b.onclick=()=>$("phFile").click();}
