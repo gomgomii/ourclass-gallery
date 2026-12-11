@@ -1242,7 +1242,7 @@ function leave(){stopTour();for(const id of["viewer","upload","guide","teach"])$
   if(G3.me){disposeAvatar(G3.me);G3.me=null;}loadSample();renderSaved();}
 
 /* ----- 첫 화면 단추 ----- */
-const digits=s=>String(s||"").replace(/\D/g,"");
+const digits=s=>String(s||"").normalize("NFKC").replace(/\D/g,"");
 function savedLook(){return Object.assign({b:Math.floor(Math.random()*BODY.length),s:0,h:Math.floor(Math.random()*4),hc:0,hat:0},LS.json("gl_look",{}));}
 $("bJoin").onclick=async()=>{const m=$("mJoin");m.textContent="";const code=digits($("iCode").value),no=+digits($("iNo").value),name=$("iName").value.replace(/\s+/g,"").slice(0,8);
   if(code.length!==5)return m.textContent="전시관 번호 5자리를 적어 주세요.";if(!(no>=1&&no<=60))return m.textContent="내 번호를 숫자로 적어 주세요.";if(!name)return m.textContent="이름을 적어 주세요.";
